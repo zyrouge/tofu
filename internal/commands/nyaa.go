@@ -32,25 +32,22 @@ func NewTofuNyaaCommand() core.TofuCommand {
 			data := event.SlashCommandInteractionData()
 			terms := strings.TrimSpace(data.String("terms"))
 			if terms == "" {
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("You did not provide a value for `terms`.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("You did not provide a value for `terms`."))
 			}
 			result, err := nyaa.NyaaSearch(terms)
 			if err != nil {
 				slog.Error("nyaa search failed: " + err.Error())
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("Nyaa search failed unknowingly.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("Nyaa search failed unknowingly."))
 			}
 			if len(result.Items) == 0 {
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("No results.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("No results."))
 			}
-			embed := discord.NewEmbedBuilder().
-				SetAuthor(fmt.Sprintf("Results for \"%s\"", terms), result.Url, nyaa.NyaaFaviconUrl).
-				SetColor(utils.ColorNyaaBlue)
+			embed := discord.NewEmbed().
+				WithAuthor(fmt.Sprintf("Results for \"%s\"", terms), result.Url, nyaa.NyaaFaviconUrl).
+				WithColor(utils.ColorNyaaBlue)
 			i := 1
 			count := min(10, len(result.Terms))
 			for _, x := range result.Items[0:count] {
@@ -84,12 +81,11 @@ func NewTofuNyaaCommand() core.TofuCommand {
 				if i != count {
 					value.WriteString("\n\u200b")
 				}
-				embed.AddField(name, value.String(), false)
+				embed = embed.AddField(name, value.String(), false)
 				i++
 			}
-			return discord.NewMessageCreateBuilder().
-				SetEmbeds(embed.Build()).
-				Build()
+			return discord.NewMessageCreate().
+				WithEmbeds(embed)
 		},
 	}
 }

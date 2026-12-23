@@ -17,9 +17,8 @@ func NewTofuPingCommand() core.TofuCommand {
 			},
 		},
 		Invoke: func(tofu *core.Tofu, event *events.ApplicationCommandInteractionCreate) discord.InteractionResponseData {
-			return discord.NewMessageCreateBuilder().
-				SetContent(utils.PrettyMessage(utils.EmojiPingPong, "Pong!")).
-				Build()
+			return discord.NewMessageCreate().
+				WithContent(utils.PrettyMessage(utils.EmojiPingPong, "Pong!"))
 		},
 	}
 }

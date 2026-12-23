@@ -16,7 +16,7 @@ import (
 )
 
 type Tofu struct {
-	Bot            bot.Client
+	Bot            *bot.Client
 	Config         TofuConfig
 	StartedAt      time.Time
 	FilteredGuilds TofuFilteredGuilds
@@ -74,7 +74,7 @@ func (tofu *Tofu) registerCommands() error {
 	for _, x := range tofu.Commands {
 		commands = append(commands, x.Config)
 	}
-	_, err := tofu.Bot.Rest().SetGlobalCommands(tofu.Bot.ApplicationID(), commands)
+	_, err := tofu.Bot.Rest.SetGlobalCommands(tofu.Bot.ApplicationID, commands)
 	return err
 }
 
@@ -85,7 +85,7 @@ func (tofu *Tofu) Start() error {
 	if err := tofu.Bot.OpenGateway(context.TODO()); err != nil {
 		return fmt.Errorf("opening gateway failed: %w", err)
 	}
-	application, err := tofu.Bot.Rest().GetBotApplicationInfo()
+	application, err := tofu.Bot.Rest.GetBotApplicationInfo()
 	if err != nil {
 		return fmt.Errorf("getting bot application failed: %w", err)
 	}

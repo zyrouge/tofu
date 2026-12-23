@@ -101,24 +101,21 @@ func NewTofuAniListSearchCommand() core.TofuCommand {
 			data := event.SlashCommandInteractionData()
 			url := strings.TrimSpace(data.String("terms"))
 			if url == "" {
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("You did not provide a valid url for `terms`.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("You did not provide a valid url for `terms`."))
 			}
 			id, err := anilist.AniListParseIdFromSiteUrl(url)
 			if err != nil {
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("Invalid `url`.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("Invalid `url`."))
 			}
 			result, err := anilist.AniListMedia(anilist.AniListMediaVariables{
 				Id: id,
 			})
 			if err != nil {
 				slog.Error("anilist media query failed: " + err.Error())
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("AniList search failed unknowingly.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("AniList search failed unknowingly."))
 			}
 			title := ""
 			titleEnglish := "?"
@@ -141,52 +138,51 @@ func NewTofuAniListSearchCommand() core.TofuCommand {
 			if result.Media.IsAdult {
 				title += fmt.Sprintf(" (%s)", utils.EmojiNsfw)
 			}
-			embed := discord.NewEmbedBuilder().
-				SetAuthor(title, result.Media.SiteUrl, anilist.AniListfaviconUrl).
-				SetColor(utils.ColorAniListBlue)
+			embed := discord.NewEmbed().
+				WithAuthor(title, result.Media.SiteUrl, anilist.AniListfaviconUrl).
+				WithColor(utils.ColorAniListBlue)
 			if result.Media.CoverImage.Large != nil {
-				embed.SetThumbnail(*result.Media.CoverImage.Large)
+				embed = embed.WithThumbnail(*result.Media.CoverImage.Large)
 			}
 			if result.Media.BannerImage != nil {
-				embed.SetImage(*result.Media.BannerImage)
+				embed = embed.WithImage(*result.Media.BannerImage)
 			}
-			embed.AddField(
+			embed = embed.AddField(
 				"Title",
 				fmt.Sprintf("`EN` %s\n`RO` %s\n`JP` %s", titleEnglish, titleRomaji, result.Media.Title.Native),
 				false,
 			)
 			if result.Media.Description != nil {
-				embed.AddField("Description", utils.ConvertHTMLToMessage(*result.Media.Description), false)
+				embed = embed.AddField("Description", utils.ConvertHTMLToMessage(*result.Media.Description), false)
 			}
-			embed.AddField(
+			embed = embed.AddField(
 				"Type",
 				fmt.Sprintf("%s (%s)", utils.NormalizeWord(result.Media.Type), prettyMediaFormat(result.Media.Format)),
 				false,
 			)
-			embed.AddField("Status", utils.NormalizeWord(result.Media.Status), false)
-			embed.AddField(
+			embed = embed.AddField("Status", utils.NormalizeWord(result.Media.Status), false)
+			embed = embed.AddField(
 				"Start & End Date",
 				fmt.Sprintf("%s to %s", stringifyMediaDate(result.Media.StartDate), stringifyMediaDate(result.Media.EndDate)),
 				false,
 			)
-			embed.AddField("Average Score", prettyNumberMetric(result.Media.AverageScore, "%"), false)
+			embed = embed.AddField("Average Score", prettyNumberMetric(result.Media.AverageScore, "%"), false)
 			if result.Media.Episodes != nil {
-				embed.AddField(
+				embed = embed.AddField(
 					"Episodes",
 					fmt.Sprintf("%d (%s mins.)", *result.Media.Episodes, prettyNumberMetric(result.Media.Duration, "")),
 					false,
 				)
 			}
 			if result.Media.Volumes != nil {
-				embed.AddField("Volumes", prettyNumberMetric(result.Media.Volumes, ""), false)
+				embed = embed.AddField("Volumes", prettyNumberMetric(result.Media.Volumes, ""), false)
 			}
 			if result.Media.Chapters != nil {
-				embed.AddField("Chapters", prettyNumberMetric(result.Media.Chapters, ""), false)
+				embed = embed.AddField("Chapters", prettyNumberMetric(result.Media.Chapters, ""), false)
 			}
-			embed.AddField("Genres", strings.Join(result.Media.Genres, ", "), false)
-			return discord.NewMessageCreateBuilder().
-				SetEmbeds(embed.Build()).
-				Build()
+			embed = embed.AddField("Genres", strings.Join(result.Media.Genres, ", "), false)
+			return discord.NewMessageCreate().
+				WithEmbeds(embed)
 		},
 	}
 }

@@ -20,12 +20,12 @@ func NewTofuAboutCommand() core.TofuCommand {
 		},
 		Invoke: func(tofu *core.Tofu, event *events.ApplicationCommandInteractionCreate) discord.InteractionResponseData {
 			uptime := getTofuUptimeString(tofu)
-			embed := discord.NewEmbedBuilder().
-				SetAuthor(utils.ProjectName, utils.ProjectGithubUrl, utils.ProjectLogoUrl).
-				SetColor(utils.ColorOrange500).
-				SetDescription(utils.ProjectDescription).
-				SetImage(utils.ProjectBannerUrl).
-				SetFooter(fmt.Sprintf("Made by %s", utils.ProjectAuthor), utils.AuthorLogoUrl).
+			embed := discord.NewEmbed().
+				WithAuthor(utils.ProjectName, utils.ProjectGithubUrl, utils.ProjectLogoUrl).
+				WithColor(utils.ColorOrange500).
+				WithDescription(utils.ProjectDescription).
+				WithImage(utils.ProjectBannerUrl).
+				WithFooter(fmt.Sprintf("Made by %s", utils.ProjectAuthor), utils.AuthorLogoUrl).
 				AddField(
 					"Technical information",
 					fmt.Sprintf("Uptime: **%s**", uptime),
@@ -42,9 +42,8 @@ func NewTofuAboutCommand() core.TofuCommand {
 					),
 					false,
 				)
-			return discord.NewMessageCreateBuilder().
-				SetEmbeds(embed.Build()).
-				Build()
+			return discord.NewMessageCreate().
+				WithEmbeds(embed)
 		},
 	}
 }

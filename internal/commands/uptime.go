@@ -21,9 +21,8 @@ func NewTofuUptimeCommand() core.TofuCommand {
 		},
 		Invoke: func(tofu *core.Tofu, event *events.ApplicationCommandInteractionCreate) discord.InteractionResponseData {
 			uptime := getTofuUptimeString(tofu)
-			return discord.NewMessageCreateBuilder().
-				SetContent(utils.RobotMessage(fmt.Sprintf("I've been up and running for **%s**!", uptime))).
-				Build()
+			return discord.NewMessageCreate().
+				WithContent(utils.RobotMessage(fmt.Sprintf("I've been up and running for **%s**!", uptime)))
 		},
 	}
 }
