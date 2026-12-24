@@ -32,28 +32,25 @@ func NewTofuNyaaMagnetCommand() core.TofuCommand {
 			data := event.SlashCommandInteractionData()
 			id := strings.TrimSpace(data.String("id"))
 			if id == "" {
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("You did not provide a value for `id`.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("You did not provide a value for `id`."))
 			}
 			result, err := nyaa.NyaaMagnet(id)
 			if err != nil {
 				slog.Error("nyaa magnet fetch failed: " + err.Error())
-				return discord.NewMessageCreateBuilder().
-					SetContent(utils.FailureMessage("Nyaa magnet fetch failed unknowingly.")).
-					Build()
+				return discord.NewMessageCreate().
+					WithContent(utils.FailureMessage("Nyaa magnet fetch failed unknowingly."))
 			}
-			embed := discord.NewEmbedBuilder().
-				SetAuthor(result.Title, result.Url, nyaa.NyaaFaviconUrl).
-				SetColor(utils.ColorNyaaBlue).
+			embed := discord.NewEmbed().
+				WithAuthor(result.Title, result.Url, nyaa.NyaaFaviconUrl).
+				WithColor(utils.ColorNyaaBlue).
 				AddField(
 					fmt.Sprintf("%s Magent", utils.EmojiMagnet),
 					fmt.Sprintf("```%s```", result.Magnet),
 					false,
 				)
-			return discord.NewMessageCreateBuilder().
-				SetEmbeds(embed.Build()).
-				Build()
+			return discord.NewMessageCreate().
+				WithEmbeds(embed)
 		},
 	}
 }
